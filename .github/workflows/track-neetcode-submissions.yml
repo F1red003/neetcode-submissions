@@ -1,0 +1,46 @@
+name: Track NeetCode submissions
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Data Structures & Algorithms/**/submission-*.java"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: neetcode-progress-tracker
+  cancel-in-progress: false
+
+jobs:
+  update-tracker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Add newly synced problems to the tracker
+        id: update
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: python3 .github/scripts/update_progress_tracker.py
+
+      - name: Open or update the tracker pull request
+        if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ steps.update.outputs.branch }}
+          commit-message: "docs: track newly synced NeetCode problems"
+          title: "docs: update NeetCode progress tracker"
+          body: |
+            A new Java submission was synced to the repository. This PR adds any missing problem rows to `PROGRESS_TRACKER.md`.
+
+            The generated row keeps acceptance **Unverified** and practice boxes unchecked. Before merging, review the inferred problem title and add the key algorithm/data-structure concepts and relevant Java APIs. This workflow does not modify solution files or invent problem-specific notes.
