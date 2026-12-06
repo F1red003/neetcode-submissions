@@ -1,197 +1,181 @@
 # NeetCode Progress Tracker
 
-This tracker records the Java submissions currently saved in this repository and provides a place to revisit the ideas behind them. A saved file is evidence that a solution was synced, not that it has been reviewed, reimplemented from memory, or mastered.
+This is a concept-first study guide for the Java solutions saved in this repository. Use the submission list to track practice; use the sections below to review reusable algorithms, data structures, Java APIs, and complexity.
 
-## Current progress
+## Saved submissions and practice status
 
-| Problem | Saved submission path | Acceptance status | Key pattern | Review | Reimplementation | Mastery |
+| Problem | Saved submission | Main concept to practice | Acceptance | Review | Reimplement | Master |
 |---|---|---|---|---|---|---|
-| Contains Duplicate | [`Data Structures & Algorithms/duplicate-integer/submission-2.java`](Data%20Structures%20%26%20Algorithms/duplicate-integer/submission-2.java) | Unverified | HashSet membership / duplicate detection | [ ] | [ ] | [ ] |
-| Valid Anagram | [`Data Structures & Algorithms/is-anagram/submission-1.java`](Data%20Structures%20%26%20Algorithms/is-anagram/submission-1.java) | Unverified | Character frequency maps | [ ] | [ ] | [ ] |
-| Two Sum | [`Data Structures & Algorithms/two-integer-sum/submission-6.java`](Data%20Structures%20%26%20Algorithms/two-integer-sum/submission-6.java) | Unverified | Sort value-index pairs, then two pointers | [ ] | [ ] | [ ] |
-| Group Anagrams | [`Data Structures & Algorithms/anagram-groups/submission-6.java`](Data%20Structures%20%26%20Algorithms/anagram-groups/submission-6.java) | Unverified | Sorted-character canonical key | [ ] | [ ] | [ ] |
-| Top K Frequent Elements | [`Data Structures & Algorithms/top-k-elements-in-list/submission-5.java`](Data%20Structures%20%26%20Algorithms/top-k-elements-in-list/submission-5.java) | Unverified | Frequency map and max-heap | [ ] | [ ] | [ ] |
-| Product of Array Except Self | [`Data Structures & Algorithms/products-of-array-discluding-self/submission-0.java`](Data%20Structures%20%26%20Algorithms/products-of-array-discluding-self/submission-0.java) | Unverified | Prefix and suffix products | [ ] | [ ] | [ ] |
-| Encode and Decode Strings | [`Data Structures & Algorithms/string-encode-and-decode/submission-5.java`](Data%20Structures%20%26%20Algorithms/string-encode-and-decode/submission-5.java) | Unverified | Length-prefixed serialization | [ ] | [ ] | [ ] |
+| Contains Duplicate | [submission-2.java](Data%20Structures%20%26%20Algorithms/duplicate-integer/submission-2.java) | HashSet membership | Unverified | [ ] | [ ] | [ ] |
+| Valid Anagram | [submission-1.java](Data%20Structures%20%26%20Algorithms/is-anagram/submission-1.java) | Frequency counting | Unverified | [ ] | [ ] | [ ] |
+| Two Sum | [submission-6.java](Data%20Structures%20%26%20Algorithms/two-integer-sum/submission-6.java) | Sorting, two pointers, original indices | Unverified | [ ] | [ ] | [ ] |
+| Group Anagrams | [submission-6.java](Data%20Structures%20%26%20Algorithms/anagram-groups/submission-6.java) | Canonical keys and grouping | Unverified | [ ] | [ ] | [ ] |
+| Top K Frequent Elements | [submission-5.java](Data%20Structures%20%26%20Algorithms/top-k-elements-in-list/submission-5.java) | Frequency map and heap | Unverified | [ ] | [ ] | [ ] |
+| Product of Array Except Self | [submission-0.java](Data%20Structures%20%26%20Algorithms/products-of-array-discluding-self/submission-0.java) | Prefix/suffix products | Unverified | [ ] | [ ] | [ ] |
+| Encode and Decode Strings | [submission-5.java](Data%20Structures%20%26%20Algorithms/string-encode-and-decode/submission-5.java) | Length-prefixed serialization | Unverified | [ ] | [ ] | [ ] |
 
-**Why acceptance is unverified:** the repository README says NeetCode GitHub Sync can include either accepted-only or all submissions, depending on the configured status filter. Submission filenames do not include acceptance metadata. The paths above identify the highest-numbered saved file found for each problem; that is not an independent verification of accepted versions or submission status.
+**Acceptance status is unverified:** the repository README says NeetCode Sync can include accepted-only or all submissions, depending on settings. Filenames contain no acceptance metadata. The listed file is the highest-numbered saved submission found for each problem, not an independently verified accepted version.
 
-### How to use the checkboxes
+For each row, check **Review** after explaining the approach and its invariants, **Reimplement** after solving again without looking at the saved file, and **Master** only after you can explain correctness, complexity, trade-offs, and edge cases from memory.
 
-- **Review:** Re-read the saved implementation and explain its invariant and edge cases without relying on comments.
-- **Reimplementation:** Solve it again from a blank file, preferably without looking at the saved submission.
-- **Mastery:** Mark only after being able to explain correctness, complexity, trade-offs, and relevant edge cases, and reproduce the approach later.
+## Core concepts and approaches
 
-## Problem notes
+### 1. Hash-based lookup and counting
 
-### 1. Contains Duplicate
-
-**Saved approach:** `submission-2.java` creates a `HashSet<Integer>` and scans the array from left to right. For each value, it checks `contains`; if the value is already present, it returns `true` immediately. Otherwise it adds the value and continues. If the scan finishes, it returns `false`.
-
-**Why it works:** after processing each prefix, the set contains exactly the values seen in that prefix. A repeated value is therefore detected at the first point where it appears for the second time. Early return avoids processing the rest of the array once a duplicate is known.
-
-**Complexity:** expected **O(n)** time and **O(n)** extra space, where `n` is the number of array elements. Hash set operations are expected constant time under typical hash distribution; pathological collisions can make individual operations slower.
-
-**Useful API:** `HashSet.add(value)` returns `false` when the set already contained the value. The loop can therefore combine lookup and insertion:
+Use a **set** when the question is about whether a value has appeared, whether values are unique, or whether membership is fast. Use a **map** when each key needs associated information such as a count, index, or grouped result.
 
 ```java
-if (!seen.add(value)) {
-    return true;
+Set<Integer> seen = new HashSet<>();
+for (int value : nums) {
+    if (!seen.add(value)) { // add returns false if already present
+        return true;
+    }
 }
 ```
 
-This removes the separate `contains` lookup while preserving the same behavior.
+Frequency maps are useful when order does not matter but multiplicity does:
 
-**Edge cases and improvement notes:**
-- An empty or one-element array contains no duplicate and returns `false`.
-- Negative values and zero work naturally; the set tracks values, not array positions.
-- The current variable name `nodups` is understandable but could be clearer as `seen`.
-- The current version performs a membership check and then an insertion for new values; `add`-as-test is a compact alternative.
+```java
+Map<Character, Integer> counts = new HashMap<>();
+for (char c : text.toCharArray()) {
+    counts.put(c, counts.getOrDefault(c, 0) + 1);
+}
+```
 
-**Problem:** [LeetCode — Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)
+- **Expected complexity:** `HashSet.contains/add` and `HashMap.get/put` are typically expected O(1), so a full scan is expected O(n). Space is O(u), where `u` is the number of unique keys.
+- **Compare frequency maps:** `mapA.equals(mapB)` checks that both maps have the same key-value mappings; iteration order does not matter.
+- **Fixed alphabet optimization:** if input is restricted to lowercase English letters, use `int[26]` instead of a map. This is O(1) auxiliary space relative to input size.
+- **Unicode note:** Java `char` is a UTF-16 code unit. For unrestricted Unicode text, code points and possibly normalization may be needed.
 
-### 2. Valid Anagram
+### 2. Canonical keys for grouping
 
-**Saved approach:** `submission-1.java` converts both strings to character arrays, rejects unequal lengths, and builds one `HashMap<Character, Integer>` per string. `getOrDefault` increments each character's count. Finally, `Map.equals` checks whether both frequency maps contain the same keys with the same counts.
+To group values that are equivalent under a transformation, derive the same **canonical key** for every member of a group, then collect values by key. For anagrams, sorting each word's characters makes equivalent words share a key:
 
-**Why it works:** two strings are anagrams exactly when each character occurs the same number of times in both. The length check is a fast necessary-condition check, and map equality compares the complete frequency distributions.
+```java
+char[] chars = word.toCharArray();
+Arrays.sort(chars);
+String key = new String(chars);
+groups.computeIfAbsent(key, ignored -> new ArrayList<>()).add(word);
+```
 
-**Complexity:** expected **O(n)** time and **O(k)** extra space, where `n` is the string length and `k` is the number of distinct characters. Character hashing and map operations are expected constant time per character.
+- Sorting costs O(L log L) per string of length `L`; total cost is O(sum(L log L)).
+- A 26-count key can be faster (O(L) per word) when only lowercase English letters are allowed.
+- Hash-map iteration order is unspecified; do not rely on group order unless the requirements demand it.
+- Include all information needed to uniquely represent the equivalence class in the key. A delimiter or unambiguous encoding is important when composing multi-part keys.
 
-**Useful APIs:** `Map.getOrDefault(key, defaultValue)` supports concise frequency updates; `Map.equals` compares mappings rather than iteration order.
+### 3. Sorting and two pointers
 
-**Alternative:** when the input is guaranteed to contain only lowercase English letters, an `int[26]` can count frequencies in one array: increment for the first string and decrement for the second. This uses **O(1)** extra space relative to input length and avoids boxed `Character`/`Integer` map entries.
+Sorting can expose useful order. For a sorted array, two pointers at opposite ends can search for a pair: if the current sum is too small, advance the left pointer; if too large, move the right pointer inward. Each move eliminates impossible pairs, so the scan is O(n).
 
-**Edge cases and improvement notes:**
-- Unequal lengths immediately imply `false`; two empty strings are anagrams.
-- A frequency-based algorithm handles repeated letters, unlike a set comparison.
-- This implementation processes Java `char` values (UTF-16 code units). That is appropriate for common lowercase-English problem constraints. For general Unicode text, code points may be needed because one visible character can be represented by multiple UTF-16 code units; normalization may also matter if canonically equivalent spellings should compare equal.
+When sorting changes original positions, sort `(value, originalIndex)` pairs:
 
-**Problem:** [LeetCode — Valid Anagram](https://leetcode.com/problems/valid-anagram/)
+```java
+int[][] pairs = new int[nums.length][2];
+for (int i = 0; i < nums.length; i++) {
+    pairs[i] = new int[] { nums[i], i };
+}
+Arrays.sort(pairs, Comparator.comparingInt(pair -> pair[0]));
+```
 
-### 3. Two Sum
+- Sorting plus scanning is O(n log n) time; storing the pairs costs O(n) extra space.
+- If the task only needs a pair in an unsorted array, a one-pass `HashMap<value, index>` complement lookup is expected O(n) time and O(n) space.
+- Preserve original indices whenever the required answer refers to the unsorted input.
+- Use `Integer.compare(a, b)` rather than subtraction in custom comparators to avoid comparator overflow. Widen values before summing if constraints do not guarantee an `int` sum fits.
 
-**Saved approach:** `submission-6.java` creates a two-column array containing each number and its original index. It sorts these rows by value with `Arrays.sort` and `Comparator.comparingInt`, then uses left and right pointers to search for a pair. When it finds a target sum, it returns the original indices in ascending order.
+### 4. Heaps for top-k selection
 
-**Why it works:** after sorting, moving the left pointer right increases the sum, while moving the right pointer left decreases it. Each pointer movement eliminates values that cannot form the target with the current opposite endpoint. Storing original indices preserves the answer after sorting.
+A **heap** repeatedly exposes its highest- or lowest-priority item. Java's `PriorityQueue` is a min-heap by default: its head is the least element according to its comparator.
 
-**Complexity:** **O(n log n)** time for sorting plus **O(n)** for the scan; **O(n)** extra space for the value-index rows. The two-pointer scan itself is **O(n)**.
+```java
+PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+PriorityQueue<Integer> maxHeap =
+        new PriorityQueue<>(Comparator.reverseOrder());
+```
 
-**Alternative:** a one-pass `HashMap<Integer, Integer>` approach stores each value's index and checks whether `target - value` has already been seen. It is expected **O(n)** time and **O(n)** extra space. The sorting approach is useful when practicing two pointers, while the hash map is usually the simpler linear-time solution for the original unsorted-input problem.
+For frequency ranking, count values in a map and order entries by descending count:
 
-**Edge cases and improvement notes:**
-- Duplicate values must retain separate original indices; the index column handles this.
-- The current return normalizes the two indices with `Math.min` and `Math.max`.
-- Adding two `int` values can overflow in Java, but the problem's numeric constraints are assumed to keep the sum in range. For unconstrained input, widen before adding, for example `(long) a + b`.
-- If no pair exists, the code returns an empty array; the problem normally guarantees one valid answer.
+```java
+PriorityQueue<Map.Entry<Integer, Integer>> maxHeap =
+        new PriorityQueue<>((a, b) ->
+                Integer.compare(b.getValue(), a.getValue()));
+maxHeap.addAll(frequencies.entrySet());
+int mostFrequent = maxHeap.poll().getKey();
+```
 
-**Problem:** [LeetCode — Two Sum](https://leetcode.com/problems/two-sum/)
+- Count `n` inputs in expected O(n); adding `m` distinct entries and polling `k` entries costs O(m log m + k log m). Space is O(m + k), including map/heap and result.
+- If `k` is much smaller than `m`, keep a **bounded min-heap of size k**: O(n + m log k) time after counting and O(k) heap space.
+- If frequencies are integers from 1 through n, **bucket by frequency** to achieve O(n) total time.
+- Repeated `poll()` gives priority order; iterating over a `PriorityQueue` does not produce sorted order.
+- Ensure `k` is valid for the number of candidates before polling.
 
-### 4. Group Anagrams
+### 5. Prefix and suffix accumulation
 
-**Saved approach:** `submission-6.java` turns each word into a `char[]`, sorts the characters, and uses the resulting string as a canonical key in a `HashMap<String, List<String>>`. Words with the same sorted key are appended to the same group.
+Use a prefix/suffix pattern when each output depends on everything before and/or after an index. Define clearly whether the current element is included. For products excluding the current index:
 
-**Why it works:** anagrams contain the same characters with the same multiplicities, so sorting their characters produces the same key. Non-anagrams produce different sorted sequences.
+- `prefix[i]` is the product strictly before `i`.
+- `suffix[i]` is the product strictly after `i`.
+- `answer[i] = prefix[i] * suffix[i]`.
 
-**Complexity:** let `L_i` be the length of the `i`th string and `S` the total number of input characters. Sorting each word costs **O(sum(L_i log L_i))** time; map/grouping work is expected linear in total input size. Space is **O(S)** for stored output and keys, excluding small per-group/map overhead.
+Initialize an empty prefix or suffix to the multiplicative identity `1`. This handles boundary elements and zeros without division.
 
-**Alternative:** for lowercase-English-only inputs, a 26-element frequency vector can be encoded as the key. Building such a key is **O(L_i)** per word and avoids sorting each word, at the cost of constructing a stable representation of the count array.
+- Two prefix/suffix arrays use O(n) time and O(n) auxiliary space.
+- To reduce auxiliary space, store prefixes in the required output array and sweep backward with one rolling suffix product: O(1) extra space, excluding output.
+- The standard implementation assumes a non-empty array if it initializes index 0 and index n-1.
+- Check numeric constraints for multiplication overflow.
 
-**Edge cases and improvement notes:**
-- The saved special case for `strs.length <= 1` returns `[[]]` for an empty input array and a single one-word group for a one-element input. The empty case is unusual: a conventional grouping contract returns `[]`. The stated problem constraints require at least one string, so this special-case discrepancy is outside those constraints.
-- For more than one input string, groups are returned from `map.values()`, whose order is not guaranteed. The problem generally permits any group order.
-- `containsKey` followed by `get` performs an extra lookup. `computeIfAbsent(sortedKey, key -> new ArrayList<>()).add(word)` is a common concise alternative.
+### 6. Length-prefixed serialization
 
-**Problem:** [LeetCode — Group Anagrams](https://leetcode.com/problems/group-anagrams/)
+When strings may contain delimiters, a delimiter-only format is ambiguous. Prefix each payload with its length, then read the exact number of characters:
 
-### 5. Top K Frequent Elements
+```java
+StringBuilder encoded = new StringBuilder();
+for (String value : values) {
+    encoded.append(value.length()).append('#').append(value);
+}
+```
 
-**Saved approach:** `submission-5.java` counts each number with a `HashMap<Integer, Integer>`, then inserts all distinct map entries into a `PriorityQueue`. The comparator reverses the value/frequency order so the highest-frequency entry is polled first. It polls `k` entries and copies their keys into the result array.
+Decoder outline:
 
-**Why it works:** the map reduces the input to one entry per distinct number. A max-heap exposes the currently highest frequency at its head, so repeating `poll` returns the top `k` values.
+```java
+int separator = encoded.indexOf("#", position);
+int length = Integer.parseInt(encoded.substring(position, separator));
+int start = separator + 1;
+result.add(encoded.substring(start, start + length));
+position = start + length;
+```
 
-**Complexity:** for `n` input elements and `m` distinct values, frequency counting is expected **O(n)**. Adding all entries individually costs **O(m log m)**, and polling `k` entries costs **O(k log m)**, so total time is **O(n + m log m)**. Space is **O(m + k)** for the map/heap and result.
+- Encoding and decoding are O(S) for total serialized size S; storage is O(S), plus the output collection.
+- The payload may contain `#`, digits, or be empty; the length determines where it ends.
+- An empty list (`""`) differs from a list containing an empty string (`"0#"`).
+- This outline assumes well-formed input. Production decoders should validate missing separators, invalid/negative lengths, and truncated payloads.
+- Java `String.length()` counts UTF-16 code units, not bytes or Unicode code points. Using it consistently in both directions keeps this format self-consistent.
 
-**Alternatives:**
-- A bounded min-heap of size `k` keeps only the best candidates: **O(n + m log k)** time and **O(m + k)** space when retaining the frequency map. It is useful when `k` is much smaller than `m`.
-- Bucket sorting by frequency can achieve **O(n)** time because a value's frequency is between 1 and `n`; it uses buckets indexed by frequency and stops after collecting `k` values.
+## Java collections and methods quick reference
 
-**Java heap details:** `PriorityQueue` is a min-heap by default: its head is the least element under the comparator. The reversed frequency comparator makes the highest frequency the head. Iterating over a `PriorityQueue` does **not** produce sorted order; use repeated `poll` when ordered extraction is required.
+| Type/API | Methods and behavior to remember |
+|---|---|
+| [`HashMap`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html) | `get(key)`, `getOrDefault(key, default)`, `put(key, value)`, `containsKey(key)`, `entrySet()`, `equals(map)`, and `computeIfAbsent(key, fn)`. No guaranteed iteration order. |
+| [`HashSet`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html) | `add(value)` returns whether the value was new; `contains(value)` checks membership; `remove(value)` deletes it. |
+| [`PriorityQueue`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html) | `offer`/`add` insert; `peek` reads the head; `poll` removes it. Default is min-first; supply a `Comparator` for other priority. Iteration is not sorted. |
+| [`Arrays`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html) | `Arrays.sort(array)`; object arrays also support `Arrays.sort(array, comparator)`. |
+| [`Comparator`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html) | `Comparator.comparingInt(...)`, `Comparator.reverseOrder()`, and `.reversed()` define order. Prefer `Integer.compare` over subtraction in comparator lambdas. |
+| [`StringBuilder`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html) | `append(...)` efficiently builds strings in loops; `toString()` produces the final immutable string. |
+| `String` | `toCharArray()`, `length()`, `indexOf(...)`, and `substring(begin, end)` support character processing and length-prefixed decoding. `Integer.parseInt(...)` parses a numeric prefix. |
 
-**Edge cases and improvement notes:**
-- The problem constraints are assumed to guarantee `1 <= k <= m`; otherwise `poll()` can return `null` and accessing its key would fail.
-- Equal-frequency values may appear in any relative order unless a tie-breaker is explicitly required.
-- Building a heap from a collection via an appropriate constructor can heapify in linear time; the current `addAll` approach has a typical **O(m log m)** bound.
+## Complexity reminders
 
-**Problem:** [LeetCode — Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)
+- Hash-table operations are **expected** O(1), not unconditional worst-case guarantees.
+- Use separate variables for input length `n`, number of unique keys `m`, and selected count `k`.
+- Include the required output separately when describing auxiliary space.
+- Sorting is generally O(n log n); a scan after sorting is typically O(n).
+- Heap insertion/removal is O(log m); reading the head is O(1).
 
-### 6. Product of Array Except Self
+## Problem references
 
-**Saved approach:** `submission-0.java` builds a left-products array and a right-products array. The left product at index `i` is the product of values strictly before `i`; the right product at `i` is the product strictly after `i`. Both boundary products start at the multiplicative identity `1`. A final pass multiplies the two arrays into the result.
+These pages are references for the saved practice set, not detailed problem write-ups:
 
-**Why it works:** the product of all values except `nums[i]` is exactly the product before `i` times the product after `i`. Starting the boundary values at `1` correctly represents an empty prefix or suffix, without a division operation.
-
-**Complexity:** **O(n)** time and **O(n)** auxiliary space for the left and right arrays, plus the output array.
-
-**Space improvement:** use the output array to store prefix products, then scan from right to left with one rolling suffix product and multiply it into each output position. This takes **O(1)** extra space excluding the required output array.
-
-**Edge cases and improvement notes:**
-- Zero values require no special case because the method does not divide. With one zero, only the zero's output position can be nonzero; with multiple zeros, all products are zero.
-- The saved code initializes `leftproduct[0]` and `rightproduct[nums.length - 1]`, so it assumes a nonempty array. This matches the problem constraints.
-- Products must fit the problem's result type under the stated constraints; unconstrained multiplication can overflow an `int`.
-
-**Problem:** [LeetCode — Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/)
-
-### 7. Encode and Decode Strings
-
-**Saved approach:** `submission-5.java` serializes every string as `length#payload`, concatenating records without an extra separator. The decoder finds the next `#`, parses the prefix as a length, extracts exactly that many characters, and advances to the next record.
-
-**Why it works:** the delimiter separates the numeric length from the payload, and the length tells the decoder exactly where the payload ends. The payload itself can safely contain `#` or digits because the decoder does not search for a delimiter inside the payload.
-
-**Complexity:** for total input/output size `S`, encoding and decoding take **O(S)** time and require **O(S)** serialized/output storage, excluding the returned list's per-element overhead. Each input character is appended, scanned, or copied only a constant number of times.
-
-**Useful APIs:** `StringBuilder.append` builds the serialized text; `String.indexOf('#', fromIndex)` locates the next prefix delimiter; `substring` extracts the prefix or payload; `Integer.parseInt` converts the length.
-
-**Edge cases and improvement notes:**
-- An empty list encodes as `""` and decodes to an empty list. A list containing one empty string encodes as `"0#"` and decodes to a one-element list containing `""`; these cases remain distinct.
-- Empty strings and payloads containing `#` are supported by the length-prefix format.
-- The decoder assumes well-formed input. A missing delimiter, invalid numeric prefix, negative length, or truncated payload is not explicitly validated and can cause parsing or substring exceptions. That is acceptable only if the input contract guarantees data came from the matching encoder.
-- Java `String.length()` counts UTF-16 code units, not Unicode code points or encoded bytes. Since both encoder and decoder use the same unit, they remain consistent for Java strings.
-
-**Problem:** [NeetCode — Encode and Decode Strings](https://neetcode.io/solutions/encode-and-decode-strings)
-
-## Java API quick reference
-
-| API | Relevant behavior | Used for |
-|---|---|---|
-| [`HashMap`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html) | Key-value mappings; `getOrDefault`, `put`, `containsKey`, `entrySet`, and `equals` are common operations. Iteration order is not guaranteed. | Character frequencies, grouping keys, number frequencies |
-| [`HashSet`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html) | Unique elements; `add` reports whether an element was newly inserted, and `contains` checks membership. | Duplicate detection |
-| [`PriorityQueue`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html) | Head is the least element under the comparator; default ordering is min-first. `offer`/`add` and `poll` are heap operations; iteration is not sorted. | Top-k frequency ranking |
-| [`Arrays`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html) | Static helpers including array sorting. Object arrays can be sorted using a comparator. | Sorting characters and value-index rows |
-| [`Comparator`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html) | Defines ordering; `comparingInt` avoids boxing an integer sort key, and `reversed` reverses an order. | Sorting rows and ordering heap entries |
-| [`StringBuilder`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html) | Mutable character sequence with efficient repeated appends. | String serialization |
-
-### Complexity conventions
-
-- **Expected O(1)** hash operations are average-case assumptions, not unconditional worst-case guarantees.
-- **O(n)** means work scales linearly with the input element or character count; identify the relevant count when it differs (for example, `m` distinct values).
-- State output space separately when an algorithm must return a collection or array. “O(1) extra space” for Product of Array Except Self excludes the required output array.
-- For heaps, inserting `m` individual elements is typically **O(m log m)**; polling `k` elements is **O(k log m)**. A bounded heap can reduce ranking work when `k` is small.
-
-## Further references
-
-### NeetCode
-
-- [Group Anagrams](https://neetcode.io/solutions/group-anagrams)
-- [Product of Array Except Self](https://neetcode.io/solutions/products-of-array-discluding-self)
+- [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) · [Valid Anagram](https://leetcode.com/problems/valid-anagram/) · [Two Sum](https://leetcode.com/problems/two-sum/)
+- [Group Anagrams](https://leetcode.com/problems/group-anagrams/) · [NeetCode solution](https://neetcode.io/solutions/group-anagrams)
+- [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) · [NeetCode solution](https://neetcode.io/solutions/top-k-frequent-elements)
+- [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) · [NeetCode solution](https://neetcode.io/solutions/products-of-array-discluding-self)
 - [Encode and Decode Strings](https://neetcode.io/solutions/encode-and-decode-strings)
-- [Top K Frequent Elements](https://neetcode.io/solutions/top-k-frequent-elements)
-
-### LeetCode statements
-
-- [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)
-- [Valid Anagram](https://leetcode.com/problems/valid-anagram/)
-- [Two Sum](https://leetcode.com/problems/two-sum/)
-- [Group Anagrams](https://leetcode.com/problems/group-anagrams/)
-- [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)
-- [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/)
