@@ -13,6 +13,7 @@ This is a concept-first study guide for the Java solutions saved in this reposit
 | Top K Frequent Elements | [submission-5.java](Data%20Structures%20%26%20Algorithms/top-k-elements-in-list/submission-5.java) | Frequency map and heap | Unverified | [ ] | [ ] | [ ] |
 | Product of Array Except Self | [submission-0.java](Data%20Structures%20%26%20Algorithms/products-of-array-discluding-self/submission-0.java) | Prefix/suffix products | Unverified | [ ] | [ ] | [ ] |
 | Encode and Decode Strings | [submission-5.java](Data%20Structures%20%26%20Algorithms/string-encode-and-decode/submission-5.java) | Length-prefixed serialization | Unverified | [ ] | [ ] | [ ] |
+| Is Palindrome | [submission-0.java](Data%20Structures%20%26%20Algorithms/is-palindrome/submission-0.java) | Needs review | Unverified | [ ] | [ ] | [ ] |
 
 **Acceptance status is unverified:** the repository README says NeetCode Sync can include accepted-only or all submissions, depending on settings. Filenames contain no acceptance metadata. The listed file is the highest-numbered saved submission found for each problem, not an independently verified accepted version.
 
